@@ -1,7 +1,10 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
-import tailwindcss from '@tailwindcss/vite'; // Neu
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-	plugins: [sveltekit(), tailwindcss()] // tailwindcss hinzufügen
+	plugins: [sveltekit(), tailwindcss()],
+	ssr: {
+		external: ['@prisma/client']
+	}
 });
