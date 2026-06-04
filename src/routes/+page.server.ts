@@ -1,14 +1,11 @@
 import { prisma } from '$lib/server/db';
 import type { PageServerLoad, Actions } from './$types';
 
-// Diese Funktion läuft NUR auf dem Server und holt die Daten
 export const load: PageServerLoad = async () => {
     const events = await prisma.event.findMany();
-    // SvelteKit schickt diese Daten automatisch an das "data"-Prop in +page.svelte
     return { events };
 };
 
-// Diese Aktionen verarbeiten die Änderungen (Add, Update, Delete)
 export const actions: Actions = {
     add: async ({ request }) => {
         const data = await request.formData();

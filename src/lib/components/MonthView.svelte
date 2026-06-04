@@ -6,17 +6,17 @@
 		id: string; title: string; date: Date;
 	}
 
-	let { currentDate, events, onAddEvent, onUpdateEvent, onDeleteEvent, onMoveEvent }: { 
-		currentDate: Date, events: CalendarEvent[], 
-		onAddEvent: (t: string, d: Date) => void,
-		onUpdateEvent: (id: string, t: string) => void,
-		onDeleteEvent: (id: string) => void,
-		onMoveEvent: (id: string, d: Date) => void 
+	let { currentDate, events, onOpenAdd, onOpenEdit, onDeleteEvent, onMoveEvent }: {
+		    currentDate: Date,
+			events: CalendarEvent[],
+			onOpenAdd: (d: Date) => void,
+			onOpenEdit: (e: CalendarEvent) => void,
+			onDeleteEvent: (id: string) => void,
+			onMoveEvent: (id: string, d: Date) => void
 	} = $props();
 
 	let days = $derived(getMonthDays(currentDate));
 
-	// DRAG & DROP HANDLER
 	const handleDragStart = (e: DragEvent, id: string) => {
 		e.dataTransfer?.setData("eventId", id);
 	};
@@ -38,7 +38,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div 
 		    
-			onclick={() => { const t = prompt("Neu:"); if(t) onAddEvent(t, day) }}
+			onclick={() => onOpenAdd(day)}
 			ondragover={(e) => e.preventDefault()}
 			ondrop={(e) => handleDrop(e, day)}
 			class="h-32 border-b border-r p-2 transition-colors hover:bg-gray-50 { !isSameMonth(day, currentDate) ? 'bg-gray-100' : 'bg-white' }"
@@ -46,11 +46,11 @@
 			<span class="text-sm {isToday(day) ? 'font-bold text-blue-600' : 'text-gray-700'}">{format(day, 'd')}</span>
 
 			<div class="mt-1 flex flex-col gap-1 overflow-y-auto max-h-20">
-				{#each events.filter(e => isSameDay(new Date(e.date), day)) as event}
+				{#each events.filter((e: CalendarEvent) => isSameDay(new Date(e.date), day)) as event}
 					<div 
 						draggable="true"
 						ondragstart={(e) => handleDragStart(e, event.id)}
-						onclick={(e) => { e.stopPropagation(); const n = prompt("Edit:", event.title); if(n) onUpdateEvent(event.id, n); }}
+						onclick={(e) => { e.stopPropagation(); onOpenEdit(event); }}
 						class="group relative truncate rounded bg-blue-500 p-1 text-[10px] text-white cursor-move hover:bg-blue-600 shadow-sm"
 					>
 						{event.title}
